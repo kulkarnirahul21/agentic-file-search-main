@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDIT File Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* GDIT Brand Colors - Gray Theme */
+            --bg: #f5f5f5;
+            --bg-alt: #e8e8e8;
+            --ink: #333333;
+            --ink-light: #555555;
+            --ink-muted: #888888;
+            --primary: #6B6B6B;
+            --primary-dark: #555555;
+            --primary-light: #7a7a7a;
+            --accent: #4a90a4;
+            --accent-light: #e8f4f8;
+            --success: #5a8f5a;
+            --border: #cccccc;
+            --shadow: rgba(107,107,107,0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+            overflow: visible;
+        }
+
+        /* Header */
+        .masthead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #4a4a4a;
+            padding: 20px 32px;
+            margin: -40px -40px 40px -40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            min-height: 90px;
+            overflow: visible;
+        }
+
+        .title-block {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            overflow: visible;
+        }
+
+        .gdit-logo {
+            height: 50px;
+            width: 140px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .site-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .version {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .status-dot.active {
+            background: #4CAF50;
+            box-shadow: 0 0 8px rgba(76,175,80,0.6);
+        }
+
+        .status-dot.error {
+            background: #f44336;
+            box-shadow: 0 0 8px rgba(244,67,54,0.6);
+        }
+
+        /* Folder Section */
+        .folder-section {
+            margin-bottom: 20px;
+        }
+
+        .folder-row {
+            display: flex;
+        }
+
+        .folder-display {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-alt);
+            border: 2px solid var(--border);
+            padding: 12px 16px;
+        }
+
+        .folder-path {
+            font-size: 13px;
+            color: var(--ink-light);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: calc(100% - 80px);
+        }
+
+        .folder-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 16px;
+            font-family: inherit;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-radius: 4px;
+        }
+
+        .folder-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Query Section */
+        .query-section {
+            margin-bottom: 40px;
+        }
+
+        .query-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--ink-muted);
+            margin-bottom: 12px;
+        }
+
+        .query-row {
+            display: flex;
+            gap: 0;
+        }
+
+        .query-input {
+            flex: 1;
+            background: #fff;
+            border: 2px solid var(--border);
+            border-right: none;
+            padding: 16px 20px;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--ink);
+            border-radius: 4px 0 0 4px;
+        }
+
+        .query-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,48,135,0.1);
+        }
+
+        .query-input::placeholder {
+            color: var(--ink-muted);
+        }
+
+        .query-btn {
+            background: var(--primary);
+            color: #fff;
+            border: 2px solid var(--primary);
+            padding: 16px 32px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .query-btn:hover:not(:disabled) {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+
+        .query-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 1000px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sections */
+        .section {
+            min-height: 400px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--ink-muted);
+        }
+
+        .section-meta {
+            font-size: 11px;
+            color: var(--ink-muted);
+        }
+
+        /* Steps */
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .step {
+            background: var(--bg-alt);
+            border-left: 3px solid var(--ink-muted);
+            padding: 16px 20px;
+            animation: appear 0.2s ease;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .step.scan { border-left-color: #5a5a5a; }
+        .step.parse { border-left-color: var(--success); }
+        .step.preview { border-left-color: var(--accent); }
+        .step.search { border-left-color: #7a6b8a; }
+        .step.navigate { border-left-color: #b8860b; }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .step-id {
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .step-tool {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ink-light);
+        }
+
+        .step-target {
+            font-size: 13px;
+            color: var(--ink-light);
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .step-target::before {
+            content: '→ ';
+            color: var(--ink-muted);
+        }
+
+        .step-reason {
+            font-size: 12px;
+            color: var(--ink-muted);
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: var(--ink-muted);
+            text-align: center;
+        }
+
+        .empty-state .prompt {
+            font-family: 'Inter', sans-serif;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--ink-light);
+        }
+
+        .empty-state .hint {
+            font-size: 12px;
+        }
+
+        /* Result */
+        .result-content {
+            line-height: 1.8;
+        }
+
+        .result-text {
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        .citation {
+            background: #e8e8e8;
+            color: var(--ink);
+            padding: 2px 6px;
+            font-size: 11px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        /* Sources */
+        .sources {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sources-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--ink-muted);
+            margin-bottom: 12px;
+        }
+
+        .source-item {
+            font-size: 12px;
+            color: var(--ink-light);
+            padding: 4px 0;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .source-item::before {
+            content: '●';
+            color: var(--ink-muted);
+            font-size: 8px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--primary);
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-bar {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ink-muted);
+            margin-top: 4px;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            margin-top: 40px;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-bar.active .progress-fill {
+            animation: indeterminate 1.5s infinite;
+        }
+
+        @keyframes indeterminate {
+            0% { transform: translateX(-100%); width: 30%; }
+            50% { width: 50%; }
+            100% { transform: translateX(400%); width: 30%; }
+        }
+
+        /* Loading */
+        .loading-text {
+            font-style: italic;
+            color: var(--ink-muted);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Human Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 26, 46, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,48,135,0.3);
+        }
+
+        .modal-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--ink);
+        }
+
+        .modal-question {
+            background: var(--bg-alt);
+            padding: 16px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .modal-input {
+            width: 100%;
+            border: 2px solid var(--ink);
+            padding: 12px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 20px;
+        }
+
+        .modal-input:focus {
+            outline: none;
+        }
+
+        .modal-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.15s;
+        }
+
+        .modal-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .modal-btn.secondary {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .modal-btn.secondary:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Folder Modal */
+        .folder-modal {
+            max-width: 600px;
+        }
+
+        .folder-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .folder-nav-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .folder-nav-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .folder-nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .folder-current {
+            font-size: 12px;
+            color: var(--ink-light);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .folder-list {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            padding: 8px;
+            max-height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .folder-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s;
+        }
+
+        .folder-item:last-child {
+            border-bottom: none;
+        }
+
+        .folder-item:hover {
+            background: var(--bg);
+        }
+
+        .folder-item.selected {
+            background: var(--accent-light);
+        }
+
+        .folder-icon {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .folder-name {
+            font-size: 13px;
+        }
+
+        .folder-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .folder-actions .modal-btn {
+            flex: 1;
+        }
+
+        .folder-empty {
+            padding: 20px;
+            text-align: center;
+            color: var(--ink-muted);
+            font-style: italic;
+        }
+
+        .folder-info {
+            font-size: 11px;
+            color: var(--ink-muted);
+            margin-top: 4px;
+        }
+
+        /* Scrollbar */
+        .scrollable {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .scrollable::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollable::-webkit-scrollbar-track {
+            background: var(--bg-alt);
+        }
+
+        .scrollable::-webkit-scrollbar-thumb {
+            background: var(--border);
+        }
+
+        .scrollable::-webkit-scrollbar-thumb:hover {
+            background: var(--ink-muted);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--ink-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- Masthead -->
+        <header class="masthead">
+            <div class="title-block">
+                <!-- GDIT Logo SVG -->
+                <svg class="gdit-logo" viewBox="0 0 140 50" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="140" height="50" rx="6" fill="#6B6B6B"/>
+                    <text x="70" y="35" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" letter-spacing="3">GDIT</text>
+                </svg>
+                <h1 class="site-title">File Explorer</h1>
+                <span class="version">v1.0</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Ready</span>
+            </div>
+        </header>
+
+        <!-- Folder Selector -->
+        <section class="folder-section">
+            <div class="query-label">Target Folder</div>
+            <div class="folder-row">
+                <div class="folder-display" id="folderDisplay">
+                    <span class="folder-path" id="currentPath">.</span>
+                    <button class="folder-btn" onclick="openFolderPicker()">Browse</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Query -->
+        <section class="query-section">
+            <div class="query-label">Query</div>
+            <div class="query-row">
+                <input 
+                    type="text" 
+                    class="query-input" 
+                    id="queryInput"
+                    placeholder="What would you like to know about your documents?"
+                    autocomplete="off"
+                >
+                <button class="query-btn" id="queryBtn" onclick="startExploration()">
+                    Execute
+                </button>
+            </div>
+        </section>
+
+        <!-- Progress -->
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill"></div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Steps -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-title">Execution Log</span>
+                    <span class="section-meta" id="stepCount">—</span>
+                </div>
+                <div class="scrollable">
+                    <div class="steps-list" id="stepsList">
+                        <div class="empty-state">
+                            <div class="prompt">Awaiting query...</div>
+                            <div class="hint">Enter a question to begin document exploration</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Result -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-title">Response</span>
+                </div>
+                <div class="result-content scrollable" id="resultContent">
+                    <div class="empty-state">
+                        <div class="prompt">No results yet</div>
+                        <div class="hint">Results with citations will appear here</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar" id="statsBar" style="display: none;">
+            <div class="stat">
+                <div class="stat-value" id="statSteps">0</div>
+                <div class="stat-label">Steps</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statScanned">0</div>
+                <div class="stat-label">Scanned</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statParsed">0</div>
+                <div class="stat-label">Parsed</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statCalls">0</div>
+                <div class="stat-label">API Calls</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statTokens">0</div>
+                <div class="stat-label">Tokens</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statCost">$0</div>
+                <div class="stat-label">Est. Cost</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <strong>GDIT File Explorer</strong> · Powered by Google Gemini · General Dynamics Information Technology
+        </footer>
+    </div>
+
+    <!-- Human Modal -->
+    <div class="modal-overlay" id="humanModal">
+        <div class="modal">
+            <div class="modal-title">Input Required</div>
+            <div class="modal-question" id="modalQuestion"></div>
+            <textarea class="modal-input" id="modalInput" placeholder="Your response..."></textarea>
+            <button class="modal-btn" onclick="submitHumanResponse()">Submit</button>
+        </div>
+    </div>
+
+    <!-- Folder Picker Modal -->
+    <div class="modal-overlay" id="folderModal">
+        <div class="modal folder-modal">
+            <div class="modal-title">Select Folder</div>
+            <div class="folder-nav">
+                <button class="folder-nav-btn" id="folderUpBtn" onclick="navigateUp()">↑ Parent</button>
+                <span class="folder-current" id="folderModalPath">.</span>
+            </div>
+            <div class="folder-list scrollable" id="folderList">
+                <div class="loading-text">Loading...</div>
+            </div>
+            <div class="folder-actions">
+                <button class="modal-btn secondary" onclick="closeFolderPicker()">Cancel</button>
+                <button class="modal-btn" onclick="selectCurrentFolder()">Select This Folder</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let ws = null;
+        let stepCount = 0;
+        let isRunning = false;
+        let currentFolder = '.';
+        let browsingPath = '.';
+
+        // Tool styles
+        const toolStyles = {
+            scan_folder: 'scan',
+            preview_file: 'preview',
+            parse_file: 'parse',
+            read: 'preview',
+            grep: 'search',
+            glob: 'search',
+        };
+
+        // Elements
+        const queryInput = document.getElementById('queryInput');
+        const queryBtn = document.getElementById('queryBtn');
+        const stepsList = document.getElementById('stepsList');
+        const stepCountEl = document.getElementById('stepCount');
+        const resultContent = document.getElementById('resultContent');
+        const statsBar = document.getElementById('statsBar');
+        const progressBar = document.getElementById('progressBar');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const humanModal = document.getElementById('humanModal');
+        const folderModal = document.getElementById('folderModal');
+        const folderList = document.getElementById('folderList');
+        const folderModalPath = document.getElementById('folderModalPath');
+        const folderUpBtn = document.getElementById('folderUpBtn');
+        const currentPathEl = document.getElementById('currentPath');
+
+        // Enter key
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !isRunning) startExploration();
+        });
+
+        // Start
+        function startExploration() {
+            const query = queryInput.value.trim();
+            if (!query || isRunning) return;
+
+            // Close any existing WebSocket connection
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+
+            isRunning = true;
+            stepCount = 0;
+            queryBtn.disabled = true;
+
+            // Reset UI - clear steps and show empty state
+            stepsList.innerHTML = '<div class="empty-state"><div class="prompt">Processing...</div><div class="hint">Starting exploration</div></div>';
+            resultContent.innerHTML = '<div class="loading-text">Processing...</div>';
+            statsBar.style.display = 'none';
+            progressBar.classList.add('active');
+            stepCountEl.textContent = '—';
+            
+            updateStatus('Connecting', 'active');
+
+            // WebSocket
+            const wsUrl = `ws://${window.location.host}/ws/explore`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                updateStatus('Executing', 'active');
+                ws.send(JSON.stringify({ task: query, folder: currentFolder }));
+            };
+
+            ws.onmessage = (e) => handleMessage(JSON.parse(e.data));
+            ws.onerror = () => {
+                showError('Connection failed. Is the server running?');
+                finish();
+            };
+            ws.onclose = () => finish();
+        }
+
+        // Handle message
+        function handleMessage(msg) {
+            switch (msg.type) {
+                case 'tool_call':
+                    addStep(msg.data);
+                    break;
+                case 'go_deeper':
+                    addNavStep(msg.data);
+                    break;
+                case 'ask_human':
+                    showHumanModal(msg.data);
+                    break;
+                case 'complete':
+                    showResult(msg.data);
+                    break;
+                case 'error':
+                    showError(msg.data.message);
+                    break;
+            }
+        }
+
+        // Add step
+        function addStep(data) {
+            // Clear empty state if this is the first step
+            if (data.step === 1 && stepsList.querySelector('.empty-state')) {
+                stepsList.innerHTML = '';
+            }
+            
+            stepCount = data.step;
+            stepCountEl.textContent = `${stepCount} ${stepCount === 1 ? 'step' : 'steps'}`;
+            
+            const style = toolStyles[data.tool_name] || 'preview';
+            const target = data.tool_input.directory || data.tool_input.file_path || '';
+
+            const html = `
+                <div class="step ${style}">
+                    <div class="step-header">
+                        <span class="step-id">#${data.step}</span>
+                        <span class="step-tool">${data.tool_name}</span>
+                    </div>
+                    ${target ? `<div class="step-target">${esc(target)}</div>` : ''}
+                    <div class="step-reason">${esc(data.reason)}</div>
+                </div>
+            `;
+            stepsList.insertAdjacentHTML('beforeend', html);
+            stepsList.scrollTop = stepsList.scrollHeight;
+        }
+
+        // Add nav step
+        function addNavStep(data) {
+            // Clear empty state if this is the first step
+            if (data.step === 1 && stepsList.querySelector('.empty-state')) {
+                stepsList.innerHTML = '';
+            }
+            
+            stepCount = data.step;
+            stepCountEl.textContent = `${stepCount} ${stepCount === 1 ? 'step' : 'steps'}`;
+
+            const html = `
+                <div class="step navigate">
+                    <div class="step-header">
+                        <span class="step-id">#${data.step}</span>
+                        <span class="step-tool">navigate</span>
+                    </div>
+                    <div class="step-target">${esc(data.directory)}</div>
+                    <div class="step-reason">${esc(data.reason)}</div>
+                </div>
+            `;
+            stepsList.insertAdjacentHTML('beforeend', html);
+            stepsList.scrollTop = stepsList.scrollHeight;
+        }
+
+        // Show human modal
+        function showHumanModal(data) {
+            document.getElementById('modalQuestion').textContent = data.question;
+            document.getElementById('modalInput').value = '';
+            humanModal.classList.add('active');
+            updateStatus('Awaiting input', 'active');
+        }
+
+        // Submit human response
+        function submitHumanResponse() {
+            const response = document.getElementById('modalInput').value.trim();
+            if (!response) return;
+            humanModal.classList.remove('active');
+            ws.send(JSON.stringify({ type: 'human_response', response }));
+            updateStatus('Executing', 'active');
+        }
+
+        // Show result
+        function showResult(data) {
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            let text = data.final_result || 'No result';
+            text = text.replace(/\[Source:[^\]]+\]/g, m => `<span class="citation">${esc(m)}</span>`);
+            
+            resultContent.innerHTML = `<div class="result-text">${text}</div>`;
+
+            // Stats
+            const s = data.stats;
+            if (s) {
+                statsBar.style.display = 'grid';
+                document.getElementById('statSteps').textContent = s.steps;
+                document.getElementById('statScanned').textContent = s.documents_scanned;
+                document.getElementById('statParsed').textContent = s.documents_parsed;
+                document.getElementById('statCalls').textContent = s.api_calls;
+                document.getElementById('statTokens').textContent = formatNum(s.total_tokens);
+                document.getElementById('statCost').textContent = '$' + s.estimated_cost.toFixed(4);
+            }
+
+            updateStatus('Complete', '');
+        }
+
+        // Show error
+        function showError(msg) {
+            resultContent.innerHTML = `<div class="empty-state"><div class="prompt">Error</div><div class="hint">${esc(msg)}</div></div>`;
+            updateStatus('Error', 'error');
+        }
+
+        // Finish
+        function finish() {
+            isRunning = false;
+            queryBtn.disabled = false;
+            progressBar.classList.remove('active');
+            if (ws) { ws.close(); ws = null; }
+        }
+
+        // Update status
+        function updateStatus(text, state) {
+            statusText.textContent = text;
+            statusDot.className = 'status-dot' + (state ? ' ' + state : '');
+        }
+
+        // Escape HTML
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        // Format number
+        function formatNum(n) {
+            if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+            if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+            return n;
+        }
+
+        // ========== Folder Picker ==========
+
+        async function openFolderPicker() {
+            folderModal.classList.add('active');
+            browsingPath = currentFolder;
+            await loadFolders(browsingPath);
+        }
+
+        function closeFolderPicker() {
+            folderModal.classList.remove('active');
+        }
+
+        async function loadFolders(path) {
+            folderList.innerHTML = '<div class="loading-text">Loading...</div>';
+            try {
+                const res = await fetch(`/api/folders?path=${encodeURIComponent(path)}`);
+                const data = await res.json();
+                
+                if (data.error) {
+                    folderList.innerHTML = `<div class="folder-empty">${esc(data.error)}</div>`;
+                    return;
+                }
+
+                browsingPath = data.current;
+                folderModalPath.textContent = data.current;
+                folderUpBtn.disabled = !data.parent;
+
+                if (data.folders.length === 0) {
+                    folderList.innerHTML = `
+                        <div class="folder-empty">No subfolders</div>
+                        <div class="folder-info" style="text-align:center">${data.files_count} file(s) in this folder</div>
+                    `;
+                } else {
+                    folderList.innerHTML = data.folders.map(name => `
+                        <div class="folder-item" onclick="navigateToFolder('${esc(name)}')">
+                            <span class="folder-icon">▸</span>
+                            <span class="folder-name">${esc(name)}</span>
+                        </div>
+                    `).join('');
+                    folderList.innerHTML += `<div class="folder-info">${data.files_count} file(s) in this folder</div>`;
+                }
+            } catch (e) {
+                folderList.innerHTML = `<div class="folder-empty">Error: ${esc(e.message)}</div>`;
+            }
+        }
+
+        async function navigateToFolder(name) {
+            const newPath = browsingPath === '.' ? name : `${browsingPath}/${name}`;
+            await loadFolders(newPath);
+        }
+
+        async function navigateUp() {
+            const res = await fetch(`/api/folders?path=${encodeURIComponent(browsingPath)}`);
+            const data = await res.json();
+            if (data.parent) {
+                await loadFolders(data.parent);
+            }
+        }
+
+        function selectCurrentFolder() {
+            currentFolder = browsingPath;
+            currentPathEl.textContent = currentFolder;
+            closeFolderPicker();
+        }
+
+        // Initialize with current directory
+        (async function init() {
+            try {
+                const res = await fetch('/api/folders?path=.');
+                const data = await res.json();
+                if (data.current) {
+                    currentFolder = data.current;
+                    currentPathEl.textContent = currentFolder;
+                }
+            } catch (e) {
+                console.error('Failed to get initial folder:', e);
+            }
+        })();
+    </script>
+</body>
+</html>
